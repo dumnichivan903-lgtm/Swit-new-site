@@ -1,0 +1,3 @@
+import crypto from "node:crypto";
+import {json,cors} from "./_store.mjs";
+export default async(req)=>{if(req.method==="OPTIONS")return new Response("",{headers:cors()});if(req.method!=="POST")return json({error:"Method not allowed"},405);const {password}=await req.json();const secret=process.env.ADMIN_PASSWORD,sign=process.env.ADMIN_SESSION_SECRET;if(!secret||!sign)return json({error:"Администратор ещё не настроен"},503);if(typeof password!=="string"||password!==secret)return json({error:"Неверный пароль"},401);const payload=Buffer.from(JSON.stringify({admin:true,exp:Date.now()+8*60*60*1000})).toString("base64url");const sig=crypto.createHmac("sha256",sign).update(payload).digest("base64url");return json({token:payload+"."+sig});};

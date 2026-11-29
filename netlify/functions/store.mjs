@@ -1,0 +1,2 @@
+import {readData,json,cors} from "./_store.mjs";
+export default async()=>{const d=await readData();return new Response(JSON.stringify({products:d.products.filter(p=>p.active!==false)}),{headers:{...cors(),"Content-Type":"application/json"}})};
